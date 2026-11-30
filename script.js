@@ -62,6 +62,7 @@ const products = [
 const grid = document.getElementById('product-grid');
 let cart = []; 
 let currentCategory = 'all';
+let stripeInstance = null; // <-- Aggiunta variabile globale
 
 // RENDERIZZAZIONE PRODOTTI
 function renderProducts(categoryFilter = 'all') {
@@ -194,7 +195,7 @@ window.filterCategory = function(category) {
 window.openAccountModal = function() { document.getElementById('account-modal').style.display = 'flex'; };
 window.closeModal = function(modalId) { document.getElementById(modalId).style.display = 'none'; };
 
-// FUNZIONE APRI CHECKOUT CON STRIPE
+// FUNZIONE APRI CHECKOUT CON STRIPE (MODIFICATA PER USARE L'ISTANZA UNICA)
 window.openCheckoutModal = function() {
     document.getElementById('checkout-modal').style.display = 'flex';
     
@@ -209,15 +210,18 @@ window.openCheckoutModal = function() {
     }
 
     if (typeof Stripe !== 'undefined') {
-        // CHIAVE CORRETTA pk_live_ (Non mk_)
-        const stripe = Stripe('pk_live_51UhZBe6uFY92TOad0fkbMKk7w9GB8opOl3R7TTE1ROUb0MonVET9jFvZOWWRL7XFucbh2NsdlTQtsK6iKerqMtAC00MWSGgUjd'); 
+        // Crea l'istanza SOLO se non esiste già
+        if (!stripeInstance) {
+            stripeInstance = Stripe('pk_live_51UhZBe6uFY92TOad0fkbMKk7w9GB8opOl3R7TTE1ROUb0MonVET9jFvZOWWRL7XFucbh2NsdlTQtsK6iKerqMtAC00MWSGgUjd');
+        }
+        
         const options = {
             mode: 'payment',
             amount: Math.round(total * 100),
             currency: 'eur',
             appearance: { theme: 'stripe' },
         };
-        window.elements = stripe.elements(options);
+        window.elements = stripeInstance.elements(options);
         const paymentElement = window.elements.create('payment');
         paymentElement.mount('#payment-element');
     }
@@ -286,7 +290,7 @@ window.handleRegister = async function(event) {
     if (res) { alert('Registrazione completata'); closeModal('account-modal'); }
 };
 
-// CHECKOUT
+// CHECKOUT (MODIFICATO PER USARE L'ISTANZA UNICA)
 window.handleCheckout = async function(event) {
     event.preventDefault();
     
@@ -355,9 +359,8 @@ window.handleCheckout = async function(event) {
                 return;
             }
 
-            // CHIAVE CORRETTA pk_live_ (Non mk_)
-            const stripe = Stripe('pk_live_51UhZBe6uFY92TOad0fkbMKk7w9GB8opOl3R7TTE1ROUb0MonVET9jFvZOWWRL7XFucbh2NsdlTQtsK6iKerqMtAC00MWSGgUjd'); 
-            const { error: stripeError, paymentIntent } = await stripe.confirmPayment({
+            // Usa stripeInstance, NON crearne una nuova
+            const { error: stripeError, paymentIntent } = await stripeInstance.confirmPayment({
                 elements: window.elements,
                 clientSecret: data.clientSecret,
                 confirmParams: {
