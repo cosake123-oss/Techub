@@ -310,7 +310,7 @@ window.handleCheckout = async function(event) {
     }
 
     if (method === 'paypal') {
-        window.open("https://www.paypal.com/paypalme/TUO_LINK", '_blank');
+        window.open("https://www.paypal.com/paypalme/'paypal.me/BotAi36', '_blank');
         showOrderSummary(shippingMethod);
         return;
     }
