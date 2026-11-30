@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- STRIPE LIBRARY -->
+    <script src="https://js.stripe.com/v3/"></script>
+</head>
+<body>
+<!-- TOAST NOTIFICATION -->
+<div id="toast-notification" class="toast">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="toast-message">Item added to cart!</span>
+</div>
+    <div id="menu-overlay" class="overlay" onclick="toggleMenu()"></div>
+
+    <!-- SIDEBAR MENU -->
+    <div id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <div class="menu-btn" onclick="toggleMenu()">☰ Menu</div>
+            <div class="account-btn" onclick="openAccountModal()">Account</div>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="menu-item has-submenu">
+                <div class="menu-title" onclick="toggleSubmenu(this)">PHONES <span class="arrow">⌄</span></div>
+                <ul class="submenu">
+                    <li onclick="filterCategory('smartphone')">> Smartphones</li>
+                </ul>
+            </li>
+            <li class="menu-item has-submenu">
+                <div class="menu-title" onclick="toggleSubmenu(this)">ACCESSORIES <span class="arrow">⌄</span></div>
+                <ul class="submenu">
+                    <li onclick="filterCategory('audio')">> Headphones & Earbuds</li>
+                </ul>
+            </li>
+            <li class="menu-item"><div class="menu-title" onclick="filterCategory('tablet')">TABLETS ></div></li>
+            <li class="menu-item"><div class="menu-title" onclick="filterCategory('audio')">AUDIO & VIDEO ></div></li>
+            <li class="menu-item"><div class="menu-title" onclick="filterCategory('bici')">E-BIKES ></div></li>
+            <li class="menu-item"><div class="menu-title" onclick="filterCategory('scooter')">SCOOTERS & MOPEDS ></div></li>
+        </ul>
+    </div>
+
+    <!-- HEADER -->
+    <header>
+        <div class="top-bar">
+            <span>📞 ++44 7577 982541</span>
+            <span>✉️ support@techhub.com</span>
+        </div>
+        <div class="main-header">
+            <div class="menu-icon" onclick="toggleMenu()">☰</div>
+            
+            <div class="logo-banner" onclick="filterCategory('all')" style="cursor:pointer;">
+                <img src="logo.png" alt="Tech Hub" onerror="this.style.display='none'; document.getElementById('fallback-logo').style.display='flex';">
+                <div id="fallback-logo" style="display:none; align-items:center; justify-content:center; width:100%; height:100%;">
+                    <span style="font-size:24px; font-weight:bold; color:#222;">tech</span><span style="font-size:24px; font-weight:bold; color:#E85D04;">hub</span>
+                </div>
+            </div>
+
+            <div class="user-actions">
+                <i class="fa-solid fa-user" onclick="openAccountModal()" style="cursor:pointer;"></i>
+                <div class="cart-icon-container" onclick="openCartModal()">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span class="cart-count">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="breadcrumb" onclick="filterCategory('all')" style="cursor:pointer;">
+        <i class="fa-solid fa-house" style="color:#E85D04; margin-right:5px;"></i> - <span id="category-title">ALL PRODUCTS</span>
+    </div>
+
+    <div class="filters">
+        <select id="sort-filter" onchange="sortProducts()">
+            <option value="default">Sort by Price</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+        </select>
+        <select><option>36</option></select>
+    </div>
+
+    <!-- PRODUCT GRID -->
+    <main class="product-grid" id="product-grid"></main>
+
+    <!-- TRUST SECTION -->
+    <section class="info-section">
+        <div class="payment-banner">
+            <h3 class="banner-title">Secure Payments Only</h3>
+            <div class="payment-icons">
+                <i class="fa-brands fa-cc-visa pay-icon" style="color:#1434CB;"></i>
+                <i class="fa-brands fa-cc-mastercard pay-icon" style="color:#EB001B;"></i>
+                <i class="fa-brands fa-cc-amex pay-icon" style="color:#0165AC;"></i>
+                <i class="fa-brands fa-cc-paypal pay-icon" style="color:#003087;"></i>
+                <i class="fa-brands fa-apple-pay pay-icon"></i>
+                <span class="pay-text">scalapay</span>
+                <span class="pay-text klarna">Klarna.</span>
+                <span class="pay-text bonifico">Bank Transfer</span>
+            </div>
+        </div>
+
+        <div class="reasons-section">
+            <h2 class="reasons-title">All the reasons <i>to choose us</i></h2>
+            <div class="reasons-grid">
+                <div class="reason-card">
+                    <i class="fa-solid fa-truck-fast" style="font-size:45px; color:#E85D04; margin-bottom:15px;"></i>
+                    <h3>Free Shipping<br>in 24/72h</h3>
+                    <p>Fast delivery all over the country</p>
+                </div>
+                <div class="reason-card">
+                    <i class="fa-solid fa-box-open" style="font-size:45px; color:#E85D04; margin-bottom:15px;"></i>
+                    <h3>Safe<br>Packaging</h3>
+                    <p>We use protective packaging to ensure a safe delivery</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEZIONE TRUSTPILOT -->
+        <div class="trustpilot-box">
+            <h2>Excellent</h2>
+            <div class="stars">
+                <span class="trust-star">★</span><span class="trust-star">★</span><span class="trust-star">★</span><span class="trust-star">★</span><span class="trust-star">★</span>
+            </div>
+            <p>Based on <strong>19,029 reviews</strong></p>
+            <div class="trustpilot-logo"><i class="fa-solid fa-star" style="color:#00b67a;"></i> Trustpilot</div>
+        </div>
+
+        <!-- SEZIONE RECENSIONI REALI -->
+        <div class="customer-reviews-section">
+            <h3>What our customers say</h3>
+            <div class="review-card">
+                <div class="review-header">
+                    <strong>Marco R.</strong> <span class="review-stars">★★★★★</span>
+                </div>
+                <p>"Excellent service! The phone arrived in less than 48 hours and was perfectly packaged. Highly recommended."</p>
+            </div>
+            <div class="review-card">
+                <div class="review-header">
+                    <strong>Giulia B.</strong> <span class="review-stars">★★★★★</span>
+                </div>
+                <p>"I was a bit skeptical at first, but customer support via WhatsApp answered immediately. The e-bike is fantastic!"</p>
+            </div>
+            <div class="review-card">
+                <div class="review-header">
+                    <strong>Luca M.</strong> <span class="review-stars">★★★★☆</span>
+                </div>
+                <p>"Great prices compared to other stores. Shipping was fast. I'll definitely buy again."</p>
+            </div>
+        </div>
+
+        <div class="support-box">
+            <p class="support-question">Need any information or assistance?</p>
+            <p class="highlight-text">Contact customer service!</p>
+            <a href="https://wa.me/447577982541" target="_blank" class="whatsapp-support-btn">
+                <i class="fa-brands fa-whatsapp"></i> Contact us on WhatsApp
+            </a>
+        </div>
+    </section>
+
+    <a href="https://wa.me/447577982541" target="_blank" class="whatsapp-float">
+        <i class="fa-brands fa-whatsapp" style="font-size: 35px; color: white;"></i>
+    </a>
+
+    <!-- FLOATING CART BAR -->
+    <div id="sticky-cart-bar" class="sticky-cart-bar" style="display: none;">
+        <div class="qty-controls">
+            <button onclick="updateStickyQty(-1)">-</button>
+            <span id="sticky-qty">1</span>
+            <button onclick="updateStickyQty(1)">+</button>
+        </div>
+        <button class="checkout-btn" onclick="openCheckoutModal()">BUY NOW</button>
+    </div>
+
+    <!-- CART MODAL -->
+    <div id="cart-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('cart-modal')">&times;</span>
+            <h2>Your Cart</h2>
+            <div id="cart-items-container" style="margin-bottom:20px;"></div>
+            <div id="cart-total" style="font-size: 20px; font-weight: bold; text-align: right; margin-bottom: 20px;">Total: 0.00 €</div>
+            <button class="save-btn" onclick="closeModal('cart-modal'); openCheckoutModal();">PROCEED TO CHECKOUT</button>
+        </div>
+    </div>
+
+    <!-- ACCOUNT MODAL -->
+    <div id="account-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('account-modal')">&times;</span>
+            <h2>Login or Register</h2>
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+                <button class="tab-btn" onclick="switchTab('register')">Create Account</button>
+            </div>
+            <form id="form-login" onsubmit="handleLogin(event)">
+                <input type="email" id="login-email" placeholder="Email" required>
+                <input type="password" id="login-pass" placeholder="Password" required>
+                <button type="submit" class="save-btn">LOG IN</button>
+            </form>
+            <form id="form-register" onsubmit="handleRegister(event)" style="display: none;">
+                <input type="text" id="reg-name" placeholder="Full Name" required>
+                <input type="email" id="reg-email" placeholder="Email" required>
+                <input type="password" id="reg-pass" placeholder="Password" required>
+                <h3>ID Document</h3>
+                <label style="font-size:12px; color:#666;">Front</label>
+                <input type="file" id="doc-front" required>
+                <label style="font-size:12px; color:#666; margin-top:10px; display:block;">Back</label>
+                <input type="file" id="doc-back" required>
+                <button type="submit" class="save-btn">REGISTER</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- CHECKOUT MODAL -->
+    <div id="checkout-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('checkout-modal')">&times;</span>
+            <h2>Complete Purchase</h2>
+            <form id="form-checkout" onsubmit="handleCheckout(event)">
+                <h3>Shipping Details</h3>
+                <input type="text" id="ship-name" placeholder="Full Name" required>
+                <input type="text" id="ship-address" placeholder="Address" required>
+                
+               <h3>Shipping Method</h3>
+<div class="shipping-selector">
+
+    <!-- Poste Italiane (Gratuita) -->
+    <label class="pay-option">
+        <input type="radio" name="shipping" value="Poste Italiane - 0€" checked>
+        <span>Poste Italiane Free(5-7 days)</span>
+        <div class="logos">
+            <img src="poste.png" alt="Poste Italiane" style="height: 25px; object-fit: contain;">
+        </div>
+    </label>
+    
+    <!-- InPost (Scontata) -->
+    <label class="pay-option">
+        <input type="radio" name="shipping" value="InPost - 0€">
+        <span>InPost Locker free(4-5 days)</span>
+        <div class="logos">
+            <img src="inpost.png" alt="InPost" style="height: 25px; object-fit: contain;">
+        </div>
+    </label>
+
+    <!-- BRT (Scontata) -->
+    <label class="pay-option">
+        <input type="radio" name="shipping" value="BRT - 3.99€">
+        <span>BRT (2-3 days)</span>
+        <div class="logos">
+            <img src="brt.png" alt="BRT" style="height: 25px; object-fit: contain;">
+        </div>
+    </label>
+
+    <!-- DHL (Scontata) -->
+    <label class="pay-option">
+        <input type="radio" name="shipping" value="DHL - 4.99€">
+        <span>DHL Express (1-2 days)</span>
+        <div class="logos">
+            <img src="dhl.png" alt="DHL" style="height: 25px; object-fit: contain;">
+        </div>
+    </label>
+</div>
+
+<h3>Payment Method</h3>
+<div class="payment-selector">
+    <label class="pay-option">
+        <input type="radio" name="payment" value="carta" checked onchange="togglePaymentFields('carta')">
+        <span>Credit Card (Stripe)</span>
+        <div class="logos">
+            <i class="fa-brands fa-cc-visa" style="color:#1434CB;"></i>
+            <i class="fa-brands fa-cc-mastercard" style="color:#EB001B;"></i>
+        </div>
+    </label>
+    <label class="pay-option">
+        <input type="radio" name="payment" value="paypal" onchange="togglePaymentFields('paypal')">
+        <span>PayPal</span>
+        <div class="logos"><i class="fa-brands fa-cc-paypal" style="color:#003087; font-size:24px;"></i></div>
+    </label>
+    <label class="pay-option">
+        <input type="radio" name="payment" value="bonifico" onchange="togglePaymentFields('bonifico')">
+        <span>Bank Transfer</span>
+    </label>
+</div>
+
+<!-- STRIPE PAYMENT ELEMENT -->
+<div id="card-fields" style="margin-top:15px;">
+    <div id="payment-element" style="border: 1px solid #ddd; padding: 15px; border-radius: 5px; margin-bottom: 15px;">
+        <!-- Stripe inserirà qui il modulo sicuro -->
+    </div>
+    <div id="payment-message" style="color: red; font-size: 14px; margin-bottom: 10px;"></div>
+</div>
+
+<div id="bonifico-fields" style="display:none; margin-top:15px; padding:15px; background:#f0f7ff; border-radius:5px; font-size:14px;">
+    <strong>Bank Transfer Details:</strong><br>
+    IBAN: IT00 X000 0000 0000 0000 0000 000<br>
+    BIC/SWIFT: XXXXITXX<br>
+    Beneficiary: Tech Hub Ltd
+</div>
+
+<button type="submit" id="submit-button" class="save-btn" style="margin-top:20px;">PAY NOW</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PRODUCT DETAILS MODAL -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <span class="close-btn" onclick="closeModal('product-modal')">&times;</span>
+            <img id="modal-product-img" src="" alt="Product" style="width:100%; height:250px; object-fit:contain; margin-bottom:15px;">
+            <h2 id="modal-product-title" style="font-size: 18px; text-align: left; margin-bottom: 5px;"></h2>
+            <div id="modal-product-stars" style="color:#f39c12; margin-bottom:10px;">★★★★★ (4.8)</div>
+            <div id="modal-product-price" style="font-size: 24px; font-weight: bold; color: var(--primary-orange); margin-bottom: 15px;"></div>
+            <h3>Specifiche Tecniche</h3>
+            <ul id="modal-product-specs" style="font-size: 14px; color: #555; margin-left: 20px; margin-bottom: 15px;"></ul>
+            <h3>Recensioni Clienti</h3>
+            <div id="modal-product-reviews" style="max-height: 250px; overflow-y: auto; margin-bottom: 20px;"></div>
+            <div class="button-group" style="display: flex; flex-direction: row; gap: 10px; margin-top: 15px;">
+                <button class="btn-add-cart" style="flex: 1;" onclick="addToCartFromModal()">ADD TO CART</button>
+                <button class="btn-buy-now" style="flex: 1;" onclick="buyNowFromModal()">BUY NOW</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ORDER SUMMARY MODAL -->
+    <div id="order-summary-modal" class="modal">
+        <div class="modal-content" style="text-align: center;">
+            <span class="close-btn" onclick="closeModal('order-summary-modal')">&times;</span>
+            <i class="fa-solid fa-circle-check" style="font-size: 60px; color: #25D366; margin-bottom: 15px;"></i>
+            <h2>Order Confirmed!</h2>
+            <p style="margin-bottom: 20px; color: #555;">Thank you for your purchase. A confirmation email has been sent to you.</p>
+            <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; text-align: left; font-size: 14px; margin-bottom: 20px;">
+                <strong>Order Details:</strong><br>
+                Shipping Method: <span id="summary-shipping">-</span><br>
+                Total Items: <span id="summary-items">-</span><br>
+                Total Amount: <span id="summary-total" style="font-weight: bold; color: var(--primary-orange);">-</span>
+            </div>
+            <button class="save-btn" onclick="closeModal('order-summary-modal')">CLOSE</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
