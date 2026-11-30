@@ -1,0 +1,70 @@
+[
+    {
+        "action": "checkout",
+        "shipName": "Nsejne",
+        "shipAddress": "Sjskejen",
+        "paymentMethod": "carta",
+        "cartItems": [
+            {
+                "id": 1,
+                "category": "smartphone",
+                "title": "Oppo A6X 4G 128GB 4GB RAM Dual SIM Purple Europa",
+                "price": 155,
+                "img": "oppo-a6x.jpg",
+                "qty": 1
+            },
+            {
+                "id": 40,
+                "category": "bici",
+                "title": "XP I-MD7 City Bike elettrica / Trekking",
+                "price": 1499,
+                "oldPrice": 1899,
+                "img": "bici-xp-md7.jpg",
+                "qty": 1
+            },
+            {
+                "id": 19,
+                "category": "audio",
+                "title": "OnePlus 120W Dual Port USB-A USB-C SuperVooc Adapter con cavo USB-C White Europa",
+                "price": 46,
+                "img": "oneplus-120w.jpg",
+                "qty": 1
+            }
+        ]
+    },
+    {
+        "action": "checkout",
+        "shipName": "Jejeej",
+        "shipAddress": "Jsejej",
+        "paymentMethod": "carta",
+        "shippingMethod": "DHL - 9.99\u20ac",
+        "cartItems": [
+            {
+                "id": 8,
+                "category": "smartphone",
+                "title": "Honor 400 Smart 4G 256GB 8GB RAM Dual SIM Gold Europa",
+                "price": 179,
+                "img": "honor400-gold.jpg",
+                "qty": 1
+            }
+        ],
+        "total": 188.99
+    },
+    {
+        "action": "checkout_bonifico",
+        "shipName": "Dhejej",
+        "shipAddress": "Nenedn",
+        "shippingMethod": "Poste Italiane - 0\u20ac",
+        "cartItems": [
+            {
+                "id": 1,
+                "category": "smartphone",
+                "title": "Oppo A6X 4G 128GB 4GB RAM Dual SIM Purple Europa",
+                "price": 155,
+                "img": "oppo-a6x.jpg",
+                "qty": 1
+            }
+        ],
+        "method": "Bonifico"
+    }
+]
