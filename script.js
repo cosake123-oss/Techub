@@ -62,7 +62,7 @@ const products = [
 const grid = document.getElementById('product-grid');
 let cart = []; 
 let currentCategory = 'all';
-let stripeInstance = null; // <-- Aggiunta variabile globale
+let stripeInstance = null;
 
 // RENDERIZZAZIONE PRODOTTI
 function renderProducts(categoryFilter = 'all') {
@@ -310,7 +310,8 @@ window.handleCheckout = async function(event) {
     }
 
     if (method === 'paypal') {
-        window.open("https://www.paypal.com/paypalme/'paypal.me/BotAi36', '_blank');
+        // Link PayPal corretto
+        window.open("https://www.paypal.com/paypalme/BotAi36", '_blank');
         showOrderSummary(shippingMethod);
         return;
     }
