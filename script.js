@@ -278,9 +278,7 @@ window.handleLogin = async function(event) {
 window.handleRegister = async function(event) {
     event.preventDefault();
     
-    // Usa FormData per includere i file
     const formData = new FormData();
-    formData.append('action', 'register');
     formData.append('name', document.getElementById('reg-name').value);
     formData.append('email', document.getElementById('reg-email').value);
     formData.append('password', document.getElementById('reg-pass').value);
@@ -292,18 +290,21 @@ window.handleRegister = async function(event) {
     if (docBack) formData.append('doc-back', docBack);
 
     try {
+        // NON AGGIUNGERE HEADERS QUI
         const response = await fetch('/salva_account', {
             method: 'POST',
-            body: formData // Non impostare Content-Type, lo fa fetch in automatico
+            body: formData 
         });
         
         if (response.ok) {
             alert('Registrazione completata e documenti inviati!');
             closeModal('account-modal');
+        } else {
+            alert('Errore del server (Errore ' + response.status + ')');
         }
     } catch (error) {
         console.log('Errore:', error);
-        alert('Errore durante la registrazione.');
+        alert('Errore di connessione.');
     }
 };
 
