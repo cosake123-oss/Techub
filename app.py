@@ -7,7 +7,7 @@ import requests
 app = Flask(__name__, static_folder='.')
 
 # --- CONFIGURAZIONE ---
-stripe.api_key = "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"
+stripe.api_key = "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"
 
 # INSERISCI QUI I TUOI DATI TELEGRAM
 TG_TOKEN = '9037925738:AAEQJLGnJKAKNuEqGB9mLxai5dK3qBlXdFQ'
