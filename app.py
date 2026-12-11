@@ -17,9 +17,10 @@ def send_telegram_message(text):
     url = f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage"
     payload = {"chat_id": TG_CHAT_ID, "text": text, "parse_mode": "Markdown"}
     try:
-        requests.post(url, json=payload)
+        response = requests.post(url, json=payload)
+        print("TELEGRAM RESPONSE:", response.text) # <-- STAMPA LA RISPOSTA
     except Exception as e:
-        print("Errore Telegram Msg:", e)
+        print("ERRORE TELEGRAM:", e)
 
 def send_telegram_document(file, caption):
     url = f"https://api.telegram.org/bot{TG_TOKEN}/sendDocument"
