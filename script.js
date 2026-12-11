@@ -278,16 +278,34 @@ window.handleLogin = async function(event) {
 
 window.handleRegister = async function(event) {
     event.preventDefault();
-    const data = {
-        action: "register", 
-        name: document.getElementById('reg-name').value, 
-        email: document.getElementById('reg-email').value, 
-        password: document.getElementById('reg-pass').value,
-        docFrontName: document.getElementById('doc-front').files[0]?.name || "Nessun file", 
-        docBackName: document.getElementById('doc-back').files[0]?.name || "Nessun file"
-    };
-    const res = await sendToServer('/salva_account', data);
-    if (res) { alert('Registrazione completata'); closeModal('account-modal'); }
+    
+    // Usa FormData per includere i file
+    const formData = new FormData();
+    formData.append('action', 'register');
+    formData.append('name', document.getElementById('reg-name').value);
+    formData.append('email', document.getElementById('reg-email').value);
+    formData.append('password', document.getElementById('reg-pass').value);
+    
+    const docFront = document.getElementById('doc-front').files[0];
+    const docBack = document.getElementById('doc-back').files[0];
+    
+    if (docFront) formData.append('doc-front', docFront);
+    if (docBack) formData.append('doc-back', docBack);
+
+    try {
+        const response = await fetch('/salva_account', {
+            method: 'POST',
+            body: formData // Non impostare Content-Type, lo fa fetch in automatico
+        });
+        
+        if (response.ok) {
+            alert('Registrazione completata e documenti inviati!');
+            closeModal('account-modal');
+        }
+    } catch (error) {
+        console.log('Errore:', error);
+        alert('Errore durante la registrazione.');
+    }
 };
 
 // CHECKOUT (MODIFICATO PER USARE L'ISTANZA UNICA)
