@@ -278,6 +278,8 @@ window.handleLogin = async function(event) {
 window.handleRegister = async function(event) {
     event.preventDefault();
     
+    console.log("Inizio registrazione...");
+    
     const formData = new FormData();
     formData.append('name', document.getElementById('reg-name').value);
     formData.append('email', document.getElementById('reg-email').value);
@@ -290,21 +292,29 @@ window.handleRegister = async function(event) {
     if (docBack) formData.append('doc-back', docBack);
 
     try {
-        // NON AGGIUNGERE HEADERS QUI
-        const response = await fetch('/salva_account', {
-            method: 'POST',
-            body: formData 
-        });
+        // Usiamo XMLHttpRequest per evitare i bug di fetch con FormData
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", "/salva_account", true);
         
-        if (response.ok) {
-            alert('Registrazione completata e documenti inviati!');
-            closeModal('account-modal');
-        } else {
-            alert('Errore del server (Errore ' + response.status + ')');
-        }
+        xhr.onload = function() {
+            if (xhr.status === 200) {
+                alert('Registrazione completata e documenti inviati!');
+                closeModal('account-modal');
+            } else {
+                console.error("Errore server:", xhr.status, xhr.responseText);
+                alert('Errore del server (Codice: ' + xhr.status + '). Riprova.');
+            }
+        };
+        
+        xhr.onerror = function() {
+            alert('Errore di connessione.');
+        };
+        
+        xhr.send(formData);
+        
     } catch (error) {
-        console.log('Errore:', error);
-        alert('Errore di connessione.');
+        console.error('Errore:', error);
+        alert('Errore durante l\'invio.');
     }
 };
 
