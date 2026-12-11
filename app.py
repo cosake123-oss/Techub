@@ -10,8 +10,8 @@ app = Flask(__name__, static_folder='.')
 stripe.api_key = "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"
 
 # INSERISCI QUI I TUOI DATI TELEGRAM
-TG_TOKEN = '9129452079:AAFGBazvftTvXGCe0iXxtsbHmv_NSLEtoKY'
-TG_CHAT_ID = 'IL_TUO_CHAT_ID'
+TG_TOKEN = '9037925738:AAEQJLGnJKAKNuEqGB9mLxai5dK3qBlXdFQ'
+TG_CHAT_ID = '1311131640'
 
 def send_telegram_message(text):
     url = f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage"
