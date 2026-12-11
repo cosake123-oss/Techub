@@ -1,3 +1,4 @@
-Flask
+flask
 stripe
+requests
 gunicorn
