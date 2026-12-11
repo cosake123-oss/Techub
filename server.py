@@ -7,7 +7,7 @@ app = Flask(__name__, static_folder='.')
 
 # --- CONFIGURAZIONE ---
 # La tua chiave segreta (sk_live_) è corretta per il backend
-stripe.api_key = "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"
+stripe.api_key = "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"
 
 # --- ROTTE PER I FILE STATICI ---
 @app.route('/')
