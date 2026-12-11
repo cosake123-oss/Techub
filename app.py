@@ -7,7 +7,7 @@ import requests
 app = Flask(__name__, static_folder='.')
 
 # --- CONFIGURAZIONE ---
-stripe.api_key = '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"
+stripe.api_key = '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'
 
 # INSERISCI QUI I TUOI DATI TELEGRAM
 TG_TOKEN = '9037925738:AAEQJLGnJKAKNuEqGB9mLxai5dK3qBlXdFQ'
@@ -61,7 +61,6 @@ def salva_checkout():
         data = request.get_json()
     else:
         data = request.form.to_dict()
-        # Se ci sono file (es. documenti), gestiscili qui
         if 'cartItems' in data:
             try: data['cartItems'] = json.loads(data['cartItems'])
             except: pass
@@ -92,10 +91,10 @@ def salva_checkout():
     send_telegram_message(msg)
     return jsonify({"status": "ok"})
 
-# --- ROTTA PER SALVARE ACCOUNT E DOCUMENTI (FIX 415) ---
+# --- ROTTA PER SALVARE ACCOUNT E DOCUMENTI ---
 @app.route('/salva_account', methods=['POST'])
 def salva_account():
-    # Accetta sia JSON che FormData
+    # Accetta sia JSON che FormData (multipart/form-data)
     if request.is_json:
         data = request.get_json()
     else:
