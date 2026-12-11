@@ -210,7 +210,6 @@ window.openCheckoutModal = function() {
     }
 
     if (typeof Stripe !== 'undefined') {
-        // Crea l'istanza SOLO se non esiste già
         if (!stripeInstance) {
             stripeInstance = Stripe('pk_live_51UhZBe6uFY92TOad0fkbMKk7w9GB8opOl3R7TTE1ROUb0MonVET9jFvZOWWRL7XFucbh2NsdlTQtsK6iKerqMtAC00MWSGgUjd');
         }
@@ -328,7 +327,6 @@ window.handleCheckout = async function(event) {
     }
 
     if (method === 'paypal') {
-        // Link PayPal corretto
         window.open("https://www.paypal.com/paypalme/BotAi36", '_blank');
         showOrderSummary(shippingMethod);
         return;
@@ -378,7 +376,6 @@ window.handleCheckout = async function(event) {
                 return;
             }
 
-            // Usa stripeInstance, NON crearne una nuova
             const { error: stripeError, paymentIntent } = await stripeInstance.confirmPayment({
                 elements: window.elements,
                 clientSecret: data.clientSecret,
