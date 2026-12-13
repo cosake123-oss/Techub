@@ -11,7 +11,7 @@ app = Flask(__name__, static_folder='.')
 stripe.api_key = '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'
 
 # --- CONFIGURAZIONE TELEGRAM ---
-TG_TOKEN = '9037925738:AAEQJLGnJKAKNuEqGB9mLxai5dK3qBlXdFQ'
+TG_TOKEN = '9129452079:AAFGBazvftTvXGCe0iXxtsbHmv_NSLEtoKY'
 TG_CHAT_ID = '1311131640'
 # Sostituisci con il tuo dominio Render o Cloudflare
 DOMAIN = 'https://techub-9h8l.onrender.com/' 
