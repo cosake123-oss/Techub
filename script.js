@@ -2,15 +2,10 @@
 function showToast(message) {
     const toast = document.getElementById('toast-notification');
     const toastMsg = document.getElementById('toast-message');
-    
     if (!toast || !toastMsg) return;
-    
     toastMsg.innerText = message;
     toast.classList.add('show');
-    
-    setTimeout(() => {
-        toast.classList.remove('show');
-    }, 3000);
+    setTimeout(() => { toast.classList.remove('show'); }, 3000);
 }
 
 const products = [
@@ -64,7 +59,6 @@ let cart = [];
 let currentCategory = 'all';
 let stripeInstance = null;
 
-// RENDERIZZAZIONE PRODOTTI
 function renderProducts(categoryFilter = 'all') {
     currentCategory = categoryFilter;
     grid.innerHTML = "";
@@ -74,60 +68,42 @@ function renderProducts(categoryFilter = 'all') {
         : products.filter(p => p.category === categoryFilter);
 
     const sortValue = document.getElementById('sort-filter') ? document.getElementById('sort-filter').value : 'default';
-    if (sortValue === 'price-asc') {
-        filteredProducts.sort((a, b) => a.price - b.price);
-    } else if (sortValue === 'price-desc') {
-        filteredProducts.sort((a, b) => b.price - a.price);
-    }
+    if (sortValue === 'price-asc') filteredProducts.sort((a, b) => a.price - b.price);
+    else if (sortValue === 'price-desc') filteredProducts.sort((a, b) => b.price - a.price);
 
     filteredProducts.forEach(product => {
         const card = document.createElement('div');
         card.className = 'product-card';
-        
         let priceHTML = `<div class="current-price">${product.price.toFixed(2).replace('.', ',')} €</div>`;
         let badgeHTML = "";
-        
         if (product.oldPrice) {
-            priceHTML = `
-                <div class="old-price">${product.oldPrice.toFixed(2).replace('.', ',')} €</div>
-                <div class="current-price promo-price">${product.price.toFixed(2).replace('.', ',')} €</div>
-            `;
+            priceHTML = `<div class="old-price">${product.oldPrice.toFixed(2).replace('.', ',')} €</div><div class="current-price promo-price">${product.price.toFixed(2).replace('.', ',')} €</div>`;
             badgeHTML = `<div class="badge-promo">PROMO</div>`;
         }
-        
-        let starsHTML = `
-            <div class="product-rating">
-                ★★★★★ <span>(4.9)</span>
-            </div>
-        `;
+        let starsHTML = `<div class="product-rating">★★★★★ <span>(4.9)</span></div>`;
 
         card.innerHTML = `
-    ${badgeHTML}
-    <div style="cursor:pointer;" onclick="openProductModal(${product.id})">
-        <img src="${product.img}" alt="${product.title}" onerror="this.src='https://via.placeholder.com/200x200?text=Tech+Hub'">
-        <h3>${product.title}</h3>
-        ${starsHTML}
-        <div class="price-container">${priceHTML}</div>
-    </div>
-    <div class="button-group">
-        <button class="btn-add-cart" onclick="addToCart(${product.id})">ADD TO CART</button>
-        <button class="btn-buy-now" onclick="buyNow(${product.id})">BUY NOW</button>
-    </div>
-`;
+            ${badgeHTML}
+            <div style="cursor:pointer;" onclick="openProductModal(${product.id})">
+                <img src="${product.img}" alt="${product.title}" onerror="this.src='https://via.placeholder.com/200x200?text=Tech+Hub'">
+                <h3>${product.title}</h3>
+                ${starsHTML}
+                <div class="price-container">${priceHTML}</div>
+            </div>
+            <div class="button-group">
+                <button class="btn-add-cart" onclick="addToCart(${product.id})">ADD TO CART</button>
+                <button class="btn-buy-now" onclick="buyNow(${product.id})">BUY NOW</button>
+            </div>
+        `;
         grid.appendChild(card);
     });
 }
 
-// LOGICA CARRELLO
 window.addToCart = function(id) {
     const product = products.find(p => p.id === id);
     const existingItem = cart.find(item => item.id === id);
-    
-    if (existingItem) {
-        existingItem.qty += 1;
-    } else {
-        cart.push({ ...product, qty: 1 });
-    }
+    if (existingItem) existingItem.qty += 1;
+    else cart.push({ ...product, qty: 1 });
     updateCartUI();
     showToast(`${product.title} added to cart!`);
 };
@@ -140,10 +116,8 @@ window.openCartModal = function() {
 function updateCartUI() {
     const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
     document.querySelector('.cart-count').innerText = totalItems;
-    
     const cartContainer = document.getElementById('cart-items-container');
     const cartTotalEl = document.getElementById('cart-total');
-    
     if (!cartContainer || !cartTotalEl) return;
     
     cartContainer.innerHTML = "";
@@ -175,27 +149,17 @@ window.buyNow = function(id) {
     openCheckoutModal();
 };
 
-// ORDINAMENTO E FILTRI
 window.sortProducts = function() { renderProducts(currentCategory); };
 window.filterCategory = function(category) {
-    const titleMap = { 
-        'all': 'ALL PRODUCTS', 
-        'smartphone': 'PHONES', 
-        'audio': 'AUDIO & VIDEO', 
-        'tablet': 'TABLETS', 
-        'bici': 'E-BIKES', 
-        'scooter': 'SCOOTERS' 
-    };
+    const titleMap = { 'all': 'ALL PRODUCTS', 'smartphone': 'PHONES', 'audio': 'AUDIO & VIDEO', 'tablet': 'TABLETS', 'bici': 'E-BIKES', 'scooter': 'SCOOTERS' };
     document.getElementById('category-title').innerText = titleMap[category] || 'PRODUCTS';
     renderProducts(category);
     toggleMenu();
 };
 
-// GESTIONE MODALI
 window.openAccountModal = function() { document.getElementById('account-modal').style.display = 'flex'; };
 window.closeModal = function(modalId) { document.getElementById(modalId).style.display = 'none'; };
 
-// FUNZIONE APRI CHECKOUT CON STRIPE (MODIFICATA PER USARE L'ISTANZA UNICA)
 window.openCheckoutModal = function() {
     document.getElementById('checkout-modal').style.display = 'flex';
     
@@ -213,32 +177,20 @@ window.openCheckoutModal = function() {
         if (!stripeInstance) {
             stripeInstance = Stripe('pk_live_51UhZBe6uFY92TOad0fkbMKk7w9GB8opOl3R7TTE1ROUb0MonVET9jFvZOWWRL7XFucbh2NsdlTQtsK6iKerqMtAC00MWSGgUjd');
         }
-        
-        const options = {
-            mode: 'payment',
-            amount: Math.round(total * 100),
-            currency: 'eur',
-            appearance: { theme: 'stripe' },
-        };
+        const options = { mode: 'payment', amount: Math.round(total * 100), currency: 'eur', appearance: { theme: 'stripe' } };
         window.elements = stripeInstance.elements(options);
         const paymentElement = window.elements.create('payment');
         paymentElement.mount('#payment-element');
     }
 };
 
-// LOGICA MOSTRA CAMPI PAGAMENTO
 window.togglePaymentFields = function(method) {
     const cardFields = document.getElementById('card-fields');
     const bonificoFields = document.getElementById('bonifico-fields');
-    
     if (cardFields) cardFields.style.display = 'none';
     if (bonificoFields) bonificoFields.style.display = 'none';
-
-    if (method === 'carta') {
-        if (cardFields) cardFields.style.display = 'block';
-    } else if (method === 'bonifico') {
-        if (bonificoFields) bonificoFields.style.display = 'block';
-    }
+    if (method === 'carta') { if (cardFields) cardFields.style.display = 'block'; }
+    else if (method === 'bonifico') { if (bonificoFields) bonificoFields.style.display = 'block'; }
 };
 
 window.switchTab = function(tab) {
@@ -253,19 +205,11 @@ window.switchTab = function(tab) {
     }
 };
 
-// INVIO DATI AL SERVER
 async function sendToServer(endpoint, data) {
     try {
-        const response = await fetch(endpoint, { 
-            method: 'POST', 
-            headers: { 'Content-Type': 'application/json' }, 
-            body: JSON.stringify(data) 
-        });
+        const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
         return await response.json();
-    } catch (error) { 
-        console.log('Errore:', error); 
-        return { status: 'ok' }; 
-    }
+    } catch (error) { console.log('Errore:', error); return { status: 'ok' }; }
 }
 
 window.handleLogin = async function(event) {
@@ -277,53 +221,33 @@ window.handleLogin = async function(event) {
 
 window.handleRegister = async function(event) {
     event.preventDefault();
-    
-    console.log("Inizio registrazione...");
-    
     const formData = new FormData();
     formData.append('name', document.getElementById('reg-name').value);
     formData.append('email', document.getElementById('reg-email').value);
     formData.append('password', document.getElementById('reg-pass').value);
-    
     const docFront = document.getElementById('doc-front').files[0];
     const docBack = document.getElementById('doc-back').files[0];
-    
     if (docFront) formData.append('doc-front', docFront);
     if (docBack) formData.append('doc-back', docBack);
 
     try {
-        // Usiamo XMLHttpRequest per evitare i bug di fetch con FormData
         const xhr = new XMLHttpRequest();
         xhr.open("POST", "/salva_account", true);
-        
         xhr.onload = function() {
-            if (xhr.status === 200) {
-                alert('Registrazione completata e documenti inviati!');
-                closeModal('account-modal');
-            } else {
-                console.error("Errore server:", xhr.status, xhr.responseText);
-                alert('Errore del server (Codice: ' + xhr.status + '). Riprova.');
-            }
+            if (xhr.status === 200) { alert('Registrazione completata!'); closeModal('account-modal'); }
+            else { alert('Errore server: ' + xhr.status); }
         };
-        
-        xhr.onerror = function() {
-            alert('Errore di connessione.');
-        };
-        
+        xhr.onerror = function() { alert('Errore di connessione.'); };
         xhr.send(formData);
-        
-    } catch (error) {
-        console.error('Errore:', error);
-        alert('Errore durante l\'invio.');
-    }
+    } catch (error) { alert('Errore durante l\'invio.'); }
 };
 
-// CHECKOUT (MODIFICATO PER USARE L'ISTANZA UNICA)
+// ==========================================
+// NUOVA LOGICA CHECKOUT CON VERIFICA MANUALE
+// ==========================================
 window.handleCheckout = async function(event) {
     event.preventDefault();
-    
     const method = document.querySelector('input[name="payment"]:checked').value;
-    
     const shippingRadio = document.querySelector('input[name="shipping"]:checked');
     if (!shippingRadio) {
         document.getElementById('payment-message').textContent = "Seleziona un metodo di spedizione.";
@@ -343,20 +267,63 @@ window.handleCheckout = async function(event) {
         return;
     }
 
+    // --- METODO BONIFICO (Con approvazione Telegram) ---
     if (method === 'bonifico') {
-        const data = {
-            action: "checkout_bonifico", 
-            shipName: document.getElementById('ship-name').value, 
-            shipAddress: document.getElementById('ship-address').value,
-            shippingMethod: shippingMethod,
-            cartItems: cart,
-            method: "Bonifico"
-        };
-        await sendToServer('/salva_checkout', data);
-        showOrderSummary(shippingMethod);
+        const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0) + getShippingCost(shippingMethod);
+        
+        const btn = event.target.querySelector('button[type="submit"]') || document.querySelector('.save-btn');
+        const originalText = btn.innerText;
+        btn.innerText = "In attesa di approvazione...";
+        btn.disabled = true;
+        document.getElementById('payment-message').textContent = "Richiesta inviata. Controlla Telegram per approvare.";
+
+        try {
+            // 1. Invia richiesta a Telegram
+            const res = await fetch('/api/request-verification', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ type: 'checkout', amount: total, method: 'Bonifico' })
+            });
+            const data = await res.json();
+            const txId = data.txId;
+
+            // 2. Polling per controllare lo stato
+            const interval = setInterval(async () => {
+                const statusRes = await fetch(`/api/check-status/${txId}`);
+                const statusData = await statusRes.json();
+
+                if (statusData.status === 'approved') {
+                    clearInterval(interval);
+                    btn.innerText = "Approvato!";
+                    
+                    // Salva l'ordine finale nel DB
+                    const checkoutData = {
+                        action: "checkout_bonifico", 
+                        shipName: document.getElementById('ship-name').value, 
+                        shipAddress: document.getElementById('ship-address').value,
+                        shippingMethod: shippingMethod,
+                        cartItems: cart,
+                        method: "Bonifico"
+                    };
+                    await sendToServer('/salva_checkout', checkoutData);
+                    showOrderSummary(shippingMethod);
+                } else if (statusData.status === 'rejected') {
+                    clearInterval(interval);
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                    document.getElementById('payment-message').textContent = "Pagamento rifiutato dall'amministratore.";
+                }
+            }, 2000);
+
+        } catch (err) {
+            btn.innerText = originalText;
+            btn.disabled = false;
+            document.getElementById('payment-message').textContent = "Errore di connessione.";
+        }
         return;
     }
 
+    // --- METODO CARTA (Stripe) ---
     if (method === 'carta') {
         if (!window.elements) {
             document.getElementById('payment-message').textContent = "Stripe non è pronto. Riprova ad aprire il carrello.";
@@ -370,8 +337,7 @@ window.handleCheckout = async function(event) {
         }
 
         let total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-        const shippingCost = getShippingCost(shippingMethod);
-        total += shippingCost;
+        total += getShippingCost(shippingMethod);
 
         try {
             const response = await fetch('/create-payment-intent', {
@@ -381,7 +347,6 @@ window.handleCheckout = async function(event) {
             });
             
             const data = await response.json();
-
             if (data.error) {
                 document.getElementById('payment-message').textContent = data.error;
                 return;
@@ -390,9 +355,7 @@ window.handleCheckout = async function(event) {
             const { error: stripeError, paymentIntent } = await stripeInstance.confirmPayment({
                 elements: window.elements,
                 clientSecret: data.clientSecret,
-                confirmParams: {
-                    return_url: window.location.origin + '/success.html',
-                },
+                confirmParams: { return_url: window.location.origin + '/success.html' },
                 redirect: 'if_required',
             });
 
@@ -412,7 +375,6 @@ window.handleCheckout = async function(event) {
                 showOrderSummary(shippingMethod);
             }
         } catch (err) {
-            console.error("Errore fetch:", err);
             document.getElementById('payment-message').textContent = "Errore di connessione al server di pagamento. Riprova.";
         }
     }
@@ -428,16 +390,12 @@ function showOrderSummary(shipping) {
     let shippingCost = 0;
     if (!shipping.includes('Free') && !shipping.includes('0€')) {
         const pricePart = shipping.split(' - ')[1];
-        if (pricePart) {
-            shippingCost = parseFloat(pricePart.replace('€', '')) || 0;
-        }
+        if (pricePart) shippingCost = parseFloat(pricePart.replace('€', '')) || 0;
     }
-
     const finalTotal = subtotal + shippingCost;
     document.getElementById('summary-total').innerText = finalTotal.toFixed(2).replace('.', ',') + " €";
     
     document.getElementById('order-summary-modal').style.display = 'flex';
-    
     cart = [];
     updateCartUI();
 }
@@ -450,7 +408,6 @@ window.toggleSubmenu = function(element) { element.parentElement.classList.toggl
 
 // RECENSIONI E DETTAGLI PRODOTTO
 let currentProductId = null;
-
 const fakeReviews = [
     { name: "Alessandro P.", stars: "★★★★★", textEN: "Amazing product, arrived in 2 days. Highly recommended!", textIT: "Prodotto fantastico, arrivato in 2 giorni. Consigliatissimo!", photo: "https://picsum.photos/100/100?random=1" },
     { name: "Martina L.", stars: "★★★★★", textEN: "Great value for money. Impeccable customer service.", textIT: "Ottimo rapporto qualità-prezzo. Servizio clienti impeccabile.", photo: "https://picsum.photos/100/100?random=2" },
@@ -507,17 +464,10 @@ window.openProductModal = function(id) {
 };
 
 window.addToCartFromModal = function() {
-    if (currentProductId) {
-        addToCart(currentProductId);
-        closeModal('product-modal');
-    }
+    if (currentProductId) { addToCart(currentProductId); closeModal('product-modal'); }
 };
-
 window.buyNowFromModal = function() {
-    if (currentProductId) {
-        buyNow(currentProductId);
-        closeModal('product-modal');
-    }
+    if (currentProductId) { buyNow(currentProductId); closeModal('product-modal'); }
 };
 
 // AVVIO
