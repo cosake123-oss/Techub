@@ -14,7 +14,7 @@ stripe.api_key = 'sk_live_51UhZBe6uFY92TOadtP5eH2U3nzQphrt6uFGvCC8CiKsyEwBxx62c7
 TG_TOKEN = '9037925738:AAEQJLGnJKAKNuEqGB9mLxai5dK3qBlXdFQ'
 TG_CHAT_ID = '1311131640'
 # Sostituisci con il tuo dominio Render o Cloudflare
-DOMAIN = 'https://tuo-dominio.onrender.com' 
+DOMAIN = 'https://techub-9h8l.onrender.com/' 
 
 # Dizionario in memoria per tracciare le transazioni
 pendingTransactions = {}
